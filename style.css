@@ -2051,3 +2051,53 @@ address {
     transform: none;
   }
 }
+
+.arabic-link,
+.clinic-ar a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--plum);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.arabic-link { font: 16px/1.6 Tahoma, sans-serif; }
+.clinic-ar {
+  width: min(1060px, 90%);
+  margin: 0 auto;
+  padding: 18px 0 48px;
+  font: 18px/1.9 Tahoma, sans-serif;
+}
+.clinic-ar header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.clinic-ar header strong { font-family: var(--serif); }
+.clinic-ar main {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(24px, 4vw, 58px);
+  margin-top: 32px;
+}
+.clinic-ar section:first-child { align-self: center; }
+.clinic-ar img { border-radius: var(--radius); max-height: 490px; object-fit: cover; object-position: center 25%; }
+.clinic-ar h1, .clinic-ar h2 {
+  font: bold clamp(34px, 4vw, 52px)/1.45 Tahoma, sans-serif;
+  letter-spacing: normal;
+  color: var(--plum-dark);
+  margin-bottom: 16px;
+}
+.clinic-ar h2 { font-size: 25px; }
+.clinic-ar a + h2 { margin-top: 24px; }
+.clinic-ar .btn { flex-wrap: wrap; font: bold 16px/1.6 Tahoma, sans-serif; letter-spacing: normal; white-space: normal; }
+.clinic-ar bdi { white-space: nowrap; }
+.clinic-ar #access { background: var(--rose); padding: 24px; border-radius: var(--radius); }
+@media (max-width: 760px) {
+  .clinic-ar main { grid-template-columns: minmax(0, 1fr); }
+  .clinic-ar img { max-height: 330px; }
+  .clinic-ar #access { padding: 16px; }
+}
