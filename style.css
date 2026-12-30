@@ -1,8 +1,20 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("assets/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("assets/fonts/fraunces.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
 :root {
   --paper: #f8f5f0;
   --white: #fffdf9;
   --ink: #352d33;
-  --muted: #736b6e;
+  --muted: #60595c;
   --plum: #784d69;
   --plum-dark: #483244;
   --rose: #e9dce3;
@@ -618,6 +630,7 @@ address {
   padding: 31px;
 }
 .exam-copy h3 {
+  overflow-wrap: anywhere;
   font-size: 22px;
   margin-bottom: 20px;
 }
@@ -1027,6 +1040,10 @@ address {
 .faq details[open] summary .icon {
   transform: rotate(45deg);
 }
+.faq details p a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .faq details p {
   font-size: 13px;
   color: var(--muted);
@@ -1428,6 +1445,10 @@ address {
     flex-direction: column;
     align-items: stretch;
     gap: 5px;
+  }
+  .hero-copy,
+  .hero-visual {
+    animation: none;
   }
   .hero {
     grid-template-columns: 1fr;

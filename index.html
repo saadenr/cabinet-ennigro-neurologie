@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Cabinet de neurologie du Dr ENNIGRO Soukaina à Casablanca : consultations adultes/enfants, EEG, ENMG, prise de rendez-vous."
+      content="Dr ENNIGRO Soukaina, neurologue à Sidi Maarouf, Casablanca. Consultations adultes et enfants, EEG et ENMG au cabinet. Rendez-vous par téléphone."
     />
     <meta name="author" content="Dr ENNIGRO Soukaina" />
     <meta name="robots" content="index, follow" />
@@ -42,22 +42,20 @@
     <meta name="geo.placename" content="Casablanca" />
     <title>Dr ENNIGRO Soukaina | Neurologue à Casablanca</title>
     <link rel="canonical" href="https://www.medecin-neurologuecasa.com/" />
+    <link rel="stylesheet" href="style.css" />
     <!-- Google Ads is loaded by privacy.js only after consent. -->
     <script src="privacy.js" defer></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="preload" as="image" href="assets/images/logo-theme.png" />
+    <!-- Collapse mobile navigation before first paint; keep it visible without JS. -->
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope.woff2" crossorigin />
     <link rel="icon" type="image/png" href="assets/images/favicon.png" />
     <link rel="apple-touch-icon" href="assets/images/favicon.png" />
-    <link rel="stylesheet" href="style.css" />
     <link
       rel="preload"
       as="image"
-      href="assets/images/1.jpg"
+      type="image/webp"
+      imagesrcset="assets/images/accueil-480.webp 480w, assets/images/accueil-768.webp 768w, assets/images/accueil-1080.webp 1080w"
+      imagesizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1400px) 45vw, 630px"
       fetchpriority="high"
     />
     <script type="application/ld+json">
@@ -69,10 +67,10 @@
         },
         "@context": "https://schema.org",
         "@type": "Physician",
-        "medicalSpecialty": "Neurology",
+        "medicalSpecialty": "https://schema.org/Neurologic",
         "name": "Cabinet de neurologie du Dr ENNIGRO Soukaina",
         "image": "https://www.medecin-neurologuecasa.com/assets/images/logo-theme.png",
-        "description": "Cabinet de neurologie a Casablanca proposant consultations specialisees, EEG et ENMG.",
+        "description": "Cabinet de neurologie à Sidi Maarouf, Casablanca. Consultations pour adultes et enfants, EEG et ENMG.",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "Immeuble 1, 2e étage, Bureau N° 9, Résidence Panorama, Av. Abou Bakr el Kadiri",
@@ -181,6 +179,8 @@
           aria-label="Cabinet du Dr ENNIGRO Soukaina, accueil"
           ><img
             src="assets/images/logo-theme.png"
+            srcset="assets/images/logo-200.webp 200w, assets/images/logo-400.webp 400w"
+            sizes="(max-width: 680px) 156px, 190px"
             alt="Cabinet de neurologie Dr ENNIGRO Soukaina à Casablanca"
             width="502"
             height="283" /></a
@@ -328,6 +328,8 @@
         <div class="hero-visual">
           <img
             class="hero-image"
+            srcset="assets/images/accueil-480.webp 480w, assets/images/accueil-768.webp 768w, assets/images/accueil-1080.webp 1080w"
+            sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1400px) 45vw, 630px"
             src="assets/images/1.jpg"
             alt="Accueil du cabinet : comptoir en marbre et logo du Dr ENNIGRO Soukaina"
             width="1080"
@@ -376,7 +378,7 @@
             aria-hidden="true"
           >
             <path d="M5 12h14m-6-6 6 6-6 6" /></svg></a
-        ><a href="#explorations"
+        ><a href="#eeg"
           >02 <strong>EEG</strong
           ><svg
             class="icon"
@@ -389,7 +391,7 @@
             aria-hidden="true"
           >
             <path d="M5 12h14m-6-6 6 6-6 6" /></svg></a
-        ><a href="#explorations"
+        ><a href="#enmg"
           >03 <strong>ENMG</strong
           ><svg
             class="icon"
@@ -408,6 +410,8 @@
         <div class="portrait-wrap reveal">
           <img
             src="assets/images/photo-cabinet.JPG"
+            srcset="assets/images/portrait-480.webp 480w, assets/images/portrait-720.webp 720w, assets/images/portrait-960.webp 960w"
+            sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1100px) 40vw, 480px"
             alt="Dr Soukaina ENNIGRO dans son cabinet de neurologie"
             width="960"
             height="1280"
@@ -474,7 +478,7 @@
           <div class="section-heading reveal">
             <div>
               <p class="eyebrow">CONSULTATIONS &amp; SUIVI</p>
-              <h2>Une prise en charge<br /><em>adaptée à chacun.</em></h2>
+              <h2>Consultations<br /><em>de neurologie.</em></h2>
             </div>
             <p>
               De l’évaluation initiale au suivi, une approche clinique
@@ -625,7 +629,7 @@
         <div class="section-heading reveal">
           <div>
             <p class="eyebrow">EXPLORATIONS AU CABINET</p>
-            <h2>Mieux comprendre.<br /><em>Mieux vous accompagner.</em></h2>
+            <h2>Explorations<br /><em>EEG et ENMG.</em></h2>
           </div>
           <p>
             Des examens neurophysiologiques réalisés sur place, selon
@@ -633,7 +637,7 @@
           </p>
         </div>
         <div class="exam-grid">
-          <article class="exam-card reveal">
+          <article id="eeg" class="exam-card reveal">
             <div class="exam-photo">
               <img
                 src="assets/images/4.jpg"
@@ -644,7 +648,7 @@
               /><span>01 / EEG</span>
             </div>
             <div class="exam-copy">
-              <h3>Électroencéphalogramme</h3>
+              <h3>Électroencéphalogramme (EEG)</h3>
               <p>
                 L’EEG étudie l’activité électrique cérébrale. Il est notamment
                 utilisé dans l’évaluation de l’épilepsie, des troubles de la
@@ -666,7 +670,7 @@
               ></a>
             </div>
           </article>
-          <article class="exam-card reveal">
+          <article id="enmg" class="exam-card reveal">
             <div class="exam-photo">
               <img
                 src="assets/images/5.jpg"
@@ -677,7 +681,7 @@
               /><span>02 / ENMG</span>
             </div>
             <div class="exam-copy">
-              <h3>Électroneuromyogramme</h3>
+              <h3>Électroneuromyogramme (ENMG)</h3>
               <p>
                 L’ENMG explore les nerfs périphériques et les muscles. Il permet
                 d’orienter le diagnostic des neuropathies, des radiculopathies
@@ -720,6 +724,7 @@
               </div>
               <video
                 id="cabinet-video"
+                loading="lazy"
                 controls
                 controlslist="nofullscreen"
                 playsinline
@@ -1092,7 +1097,7 @@
           <div class="section-heading reveal">
             <div>
               <p class="eyebrow">FAISONS LE PREMIER PAS</p>
-              <h2>À votre écoute,<br /><em>tout simplement.</em></h2>
+              <h2>Accès, horaires<br /><em>et rendez-vous.</em></h2>
             </div>
             <p>
               Pour prendre rendez-vous ou préparer votre venue, contactez
@@ -1291,7 +1296,7 @@
       <section class="section container faq">
         <div>
           <p class="eyebrow">AVANT VOTRE VENUE</p>
-          <h2>Quelques repères.</h2>
+          <h2>Questions fréquentes.</h2>
         </div>
         <div class="faq-list">
           <details>
@@ -1371,7 +1376,8 @@
               </svg>
             </summary>
             <p>
-              Les examens sont réalisés au cabinet. Lors de la prise de
+              Les examens <a href="#eeg">EEG</a> et <a href="#enmg">ENMG</a>
+              sont réalisés au cabinet. Lors de la prise de
               rendez-vous, l’équipe vous indiquera les modalités adaptées à
               votre examen.
             </p>
@@ -1384,6 +1390,8 @@
         <div class="footer-brand">
           <img
             src="assets/images/logo-theme.png"
+            srcset="assets/images/logo-200.webp 200w, assets/images/logo-400.webp 400w"
+            sizes="(max-width: 680px) 156px, 190px"
             alt="Cabinet de neurologie Dr ENNIGRO Soukaina à Casablanca"
             width="502"
             height="283"

@@ -1,6 +1,5 @@
 (() => {
   "use strict";
-  document.documentElement.classList.add("js");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const nav = document.querySelector(".site-nav");
   const toggle = document.querySelector(".nav-toggle");
