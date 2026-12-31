@@ -576,6 +576,14 @@ address {
 .pathology:hover {
   background: var(--white);
 }
+.pathology h3 a { color: var(--plum); text-decoration: underline; text-underline-offset: 4px; }
+.pathology h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.guide-alert {
+  border-left: 3px solid var(--plum);
+  padding: 10px 16px;
+  background: var(--rose);
+  font-size: 15px;
+}
 .pathology-number {
   font-size: 10px;
   color: var(--plum);
