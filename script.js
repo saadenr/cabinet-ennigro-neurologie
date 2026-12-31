@@ -54,6 +54,16 @@
   window.matchMedia("(min-width: 681px)").addEventListener("change", closeMenu);
 
   if ("IntersectionObserver" in window) {
+    // Keep a single set of contact buttons visible on small screens.
+    const actionBar = document.querySelector(".mobile-action-bar");
+    const heroActions = document.querySelector(".hero-actions");
+    if (actionBar && heroActions) {
+      const actionObserver = new IntersectionObserver(([entry]) => {
+        actionBar.classList.toggle("actions-visible", entry.isIntersecting);
+      }, { rootMargin: "-72px 0px 0px" });
+      actionObserver.observe(heroActions);
+    }
+
     const revealObserver = new IntersectionObserver(
       (entries) =>
         entries.forEach((entry) => {
