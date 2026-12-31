@@ -2101,3 +2101,50 @@ address {
   .clinic-ar img { max-height: 330px; }
   .clinic-ar #access { padding: 16px; }
 }
+
+.exam-guide {
+  width: min(1120px, 90%);
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.exam-guide header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.exam-guide header img { width: clamp(120px, 30vw, 180px); }
+.exam-guide figure { margin: 0; }
+.exam-guide figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.guide-subtitle { color: var(--plum); font-weight: 700; }
+.guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.guide-actions .btn { flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
+.guide-actions span { white-space: nowrap; }
+.exam-guide address { border-top: 1px solid var(--plum); padding-top: 18px; margin-bottom: 12px; }
+.exam-guide a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--plum);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.exam-guide main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 58px);
+  margin: 36px 0;
+}
+.exam-guide section:first-child { align-self: center; font-size: 17px; }
+.exam-guide h1 { margin-bottom: 20px; font-size: clamp(39px, 5vw, 68px); }
+.exam-guide h2 { font-size: clamp(25px, 3vw, 34px); margin-bottom: 16px; }
+.exam-guide figure img { border-radius: var(--radius); aspect-ratio: 6 / 5; object-fit: cover; }
+.exam-guide aside { background: var(--rose); border-radius: var(--radius); padding: 26px; }
+.exam-guide .btn { white-space: normal; text-align: center; }
+.exam-guide footer { border-top: 1px solid var(--line); padding: 18px 0; }
+@media (max-width: 760px) {
+  .exam-guide main { grid-template-columns: minmax(0, 1fr); }
+}
