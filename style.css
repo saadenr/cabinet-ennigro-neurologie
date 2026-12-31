@@ -329,11 +329,22 @@ address {
 .hero h1 {
   margin-bottom: 23px;
 }
+.hero-context, .care-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero-context { margin-bottom: 24px; }
+.hero-context .eyebrow { margin: 0; }
+.hero-context .arabic-link { padding: 8px; }
 .doctor-name {
-  font-size: 18px;
+  display: block;
+  font: 700 20px/1.4 var(--sans);
   font-weight: 700;
   letter-spacing: 0.01em;
-  margin-bottom: 24px;
+  margin-bottom: 10px;
 }
 .intro {
   font-size: 20px;
@@ -353,32 +364,28 @@ address {
   flex-wrap: wrap;
   margin-top: 28px;
 }
-.microcopy {
-  font-size: 10px;
-  color: var(--muted);
-  margin: 14px 0 29px;
+.hero-actions .btn-whatsapp {
+  border-color: var(--green);
+  color: var(--green);
+  background: transparent;
 }
+.hero-actions .btn-whatsapp:hover { background: var(--sage); }
 .inline-phone {
   font-weight: 700;
   white-space: nowrap;
 }
 .hero-assurance {
-  padding-top: 22px;
+  margin-top: 24px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
   display: flex;
-  gap: 25px;
-  font-size: 10px;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 12px;
   color: var(--muted);
 }
-.hero-assurance span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.hero-assurance .icon {
-  width: 17px;
-  color: var(--plum);
-}
+.hero-assurance a:last-child { color: var(--plum); font-weight: 700; }
+.hero-assurance a:hover { text-decoration: underline; }
 .hero-visual {
   position: relative;
   padding-bottom: 30px;
@@ -573,10 +580,12 @@ address {
   border-bottom: 1px solid var(--line);
   transition: background 0.25s;
 }
-.pathology:hover {
+.pathology:has(a):is(:hover, :focus-within) {
   background: var(--white);
 }
-.pathology h3 a { color: var(--plum); text-decoration: underline; text-underline-offset: 4px; }
+.pathology p { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.guide-link { display: block; margin-top: 18px; color: var(--plum); font-size: 12px; font-weight: 700; }
+.pathology:is(:hover, :focus-within) .guide-link { text-decoration: underline; }
 .pathology h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .guide-alert {
   border-left: 3px solid var(--plum);
@@ -594,17 +603,14 @@ address {
   margin-top: 23px;
   max-width: 210px;
 }
-.pathology .icon {
-  position: absolute;
-  right: 20px;
-  top: 25px;
-  width: 14px;
-  color: var(--plum);
-}
-.care-note {
-  font-size: 11px;
-  color: var(--muted);
-  margin: 24px 0 0;
+.care-next { margin-top: 24px; }
+.care-note { font-size: 13px; color: var(--muted); margin: 0; flex: 1 1 320px; }
+@media (max-width: 520px) {
+  .care-section .pathology-grid { grid-template-columns: 1fr; }
+  .care-section .pathology { min-height: 0; padding: 20px 16px 20px 48px; }
+  .care-section .pathology-number { position: absolute; left: 16px; top: 24px; }
+  .care-section .pathology h3 { margin: 0; max-width: none; font-size: 16px; }
+  .pathology p, .guide-link { margin-top: 6px; }
 }
 .exam-grid {
   display: grid;
@@ -1270,9 +1276,7 @@ address {
   .hero-image {
     height: 540px;
   }
-  .hero-assurance {
-    display: none;
-  }
+  .hero-assurance { margin-top: 16px; }
   .hero-tour {
     left: -15px;
     right: 15px;
@@ -1496,17 +1500,10 @@ address {
     padding: 14px 17px;
     min-height: 50px;
   }
-  .hero-actions .text-link {
-    font-size: 10px;
-    gap: 7px;
-  }
-  .hero-actions .text-link .icon {
-    width: 15px;
-  }
-  .microcopy {
-    margin-bottom: 0;
-    font-size: 9px;
-  }
+  .hero-actions { gap: 8px; justify-content: flex-start; }
+  .hero-actions .btn { padding-inline: 12px; gap: 7px; }
+  .hero-context { margin-bottom: 12px; }
+  .care-next .btn { width: 100%; }
   .hero-visual {
     padding-bottom: 22px;
   }
@@ -1601,13 +1598,7 @@ address {
     font-size: 12px;
     margin-top: 22px;
   }
-  .pathology .icon {
-    right: 15px;
-    top: 20px;
-  }
-  .care-note {
-    font-size: 10px;
-  }
+
   .exam-grid {
     grid-template-columns: 1fr;
     gap: 22px;
