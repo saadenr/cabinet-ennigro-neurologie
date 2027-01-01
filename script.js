@@ -87,6 +87,7 @@
   const video = viewer.querySelector("video");
   const picker = viewer.querySelector("select");
   const doors = viewer.querySelector(".tour-doors");
+  const back = viewer.querySelector(".tour-return");
   const start = viewer.querySelector(".tour-start");
   const play = viewer.querySelector("#tour-play");
   const progress = viewer.querySelector("input");
@@ -100,15 +101,23 @@
   });
   let active = 0;
   let pending = null;
+  const corridorTime = 18.5;
+  // Stop before each crossfade, not at the next room's chapter marker.
+  const stops = [corridorTime, 28, 33.2, 39.2];
+  let stopAt = corridorTime;
   const stamp = seconds => "0:" + String(Math.round(seconds)).padStart(2, "0");
 
   function syncTour() {
     const time = pending ?? video.currentTime;
+    if (!video.paused && !video.seeking && time >= stopAt) {
+      return returnToCorridor();
+    }
     active = rooms.findLastIndex(room => room.time <= time);
     // The branch is available only while the three doors are in view.
     const corridor = time >= 17 && time < 21.6;
     if (!corridor && doors.contains(document.activeElement)) play.focus({ preventScroll: true });
     doors.hidden = !corridor;
+    back.hidden = time < 21.6;
     const label = corridor ? "Couloir" : rooms[active].name;
     if (caption.textContent !== label) {
       caption.textContent = label;
@@ -121,10 +130,19 @@
   }
 
   function seek(time) {
+    stopAt = stops.find(stop => stop > time) ?? Infinity;
     if (video.readyState >= 1) video.currentTime = time;
     else pending = time;
     syncTour();
   }
+
+  function returnToCorridor() {
+    const focusDoor = document.activeElement === back || document.activeElement === play;
+    video.pause();
+    seek(corridorTime);
+    if (focusDoor) doors.querySelector("button").focus({ preventScroll: true });
+  }
+  back.addEventListener("click", returnToCorridor);
 
   function begin() {
     const stage = video.parentElement;
@@ -161,11 +179,7 @@
     play.textContent = "Pause";
   });
   video.addEventListener("pause", () => { play.textContent = "Lecture"; });
-  video.addEventListener("ended", () => {
-    start.textContent = "↻ Revoir la visite";
-    start.hidden = false;
-    play.textContent = "Revoir";
-  });
+  video.addEventListener("ended", returnToCorridor);
   video.addEventListener("timeupdate", syncTour);
   video.addEventListener("error", () => {
     viewer.hidden = true;

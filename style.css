@@ -1834,6 +1834,13 @@ address {
 }
 .tour-controls [data-step] { font-size: 19px; padding: 0; }
 .tour-time { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tour-return {
+  position: absolute;
+  bottom: max(25%, 154px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
 .tour-doors { position: absolute; inset: 0; pointer-events: none; }
 .tour-doors button { position: absolute; pointer-events: auto; box-shadow: 0 3px 14px #20182238; }
 .tour-doors button:first-child { left: 4%; top: 46%; }
