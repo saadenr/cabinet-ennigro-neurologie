@@ -84,129 +84,126 @@
   const tour = document.querySelector("#visite");
   const viewer = tour.querySelector(".tour-layout");
   const chapters = [...viewer.querySelectorAll(".tour-chapters button")];
-  const chapterNames = [
-    "Accueil du cabinet",
-    "Salle d’attente",
-    "Salle de consultation",
-    "Salle d’EEG",
-    "Salle d’ENMG",
-  ];
-  const chapterCaption = document.querySelector("#tour-room");
-  let activeChapter = -1;
-  const showChapter = (index) => {
-    if (index === activeChapter) return;
-    activeChapter = index;
-    chapters.forEach((button, i) => {
-      if (i === index) button.setAttribute("aria-current", "true");
-      else button.removeAttribute("aria-current");
-    });
-    chapterCaption.textContent = `0${index + 1} / ${chapterNames[index]}`;
-  };
-  const depthView = viewer.querySelector("#depth-view");
-  const canvas = depthView.querySelector("canvas");
-  const guide = tour.querySelector("#guided-tour");
-  let renderer;
-  let guiding = false;
-  let requestId = 0;
-  let selectedRoom = 0;
+  const video = viewer.querySelector("video");
+  const picker = viewer.querySelector("select");
+  const doors = viewer.querySelector(".tour-doors");
+  const start = viewer.querySelector(".tour-start");
+  const play = viewer.querySelector("#tour-play");
+  const progress = viewer.querySelector("input");
+  const clock = viewer.querySelector(".tour-time");
+  const caption = viewer.querySelector("#tour-room");
+  const rooms = chapters.map((button, index) => {
+    const name = button.querySelector("span").textContent;
+    picker.add(new Option(name, index));
+    button.addEventListener("click", () => enter(index));
+    return { name, time: Number(button.dataset.start) };
+  });
+  let active = 0;
+  let pending = null;
+  const stamp = seconds => "0:" + String(Math.round(seconds)).padStart(2, "0");
 
-  function fallback() {
-    stopGuide();
-    requestId++;
+  function syncTour() {
+    const time = pending ?? video.currentTime;
+    active = rooms.findLastIndex(room => room.time <= time);
+    // The branch is available only while the three doors are in view.
+    const corridor = time >= 17 && time < 21.6;
+    if (!corridor && doors.contains(document.activeElement)) play.focus({ preventScroll: true });
+    doors.hidden = !corridor;
+    const label = corridor ? "Couloir" : rooms[active].name;
+    if (caption.textContent !== label) {
+      caption.textContent = label;
+      chapters.forEach((button, i) => button.setAttribute("aria-current", String(!corridor && i === active)));
+      picker.selectedIndex = corridor ? -1 : active;
+    }
+    progress.value = time;
+    progress.setAttribute("aria-valuetext", label + ", " + stamp(time));
+    clock.textContent = stamp(time) + " / " + stamp(progress.max);
+  }
+
+  function seek(time) {
+    if (video.readyState >= 1) video.currentTime = time;
+    else pending = time;
+    syncTour();
+  }
+
+  function begin() {
+    const stage = video.parentElement;
+    const bounds = stage.getBoundingClientRect();
+    const top = document.querySelector(".site-header").getBoundingClientRect().bottom;
+    const bottom = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
+    if (bounds.top < top || bounds.bottom > innerHeight - bottom) {
+      stage.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    video.play().catch(error => {
+      if (error.name !== "AbortError") start.hidden = false;
+    });
+  }
+
+  function enter(index) {
+    seek(rooms[index].time);
+    begin();
+  }
+
+  function toggleTour() {
+    if (!video.paused) video.pause();
+    else if (video.ended) enter(0);
+    else begin();
+  }
+  video.addEventListener("loadedmetadata", () => {
+    progress.max = video.duration;
+    if (pending !== null) video.currentTime = pending;
+    pending = null;
+    syncTour();
+  });
+  video.addEventListener("play", () => {
+    if (document.activeElement === start) play.focus({ preventScroll: true });
+    start.hidden = true;
+    play.textContent = "Pause";
+  });
+  video.addEventListener("pause", () => { play.textContent = "Lecture"; });
+  video.addEventListener("ended", () => {
+    start.textContent = "↻ Revoir la visite";
+    start.hidden = false;
+    play.textContent = "Revoir";
+  });
+  video.addEventListener("timeupdate", syncTour);
+  video.addEventListener("error", () => {
     viewer.hidden = true;
     document.querySelector(".hero-tour small").textContent = "Photos des salles";
-  }
-  function stopGuide() {
-    if (!guiding) return;
-    guiding = false;
-    requestId++;
-    selectedRoom = activeChapter;
-    renderer.stop();
-    guide.textContent = "Reprendre la visite";
-  }
-  function walk() {
-    if (!guiding) return;
-    renderer.walk(() => {
-      if (activeChapter < chapters.length - 1) {
-        explore(activeChapter + 1, true);
-      } else {
-        stopGuide();
-        guide.textContent = "Revoir la visite";
-      }
-    });
-  }
-  guide.addEventListener("click", () => {
-    if (guiding) return stopGuide();
-    if (reducedMotion.matches) return;
-    guiding = true;
-    guide.textContent = "Arrêter la visite";
-    if (activeChapter === chapters.length - 1) explore(0, true);
-    else walk();
   });
-  depthView.addEventListener("pointerdown", event => {
-    if (!guide.contains(event.target)) stopGuide();
+  picker.addEventListener("change", () => enter(Number(picker.value)));
+  progress.addEventListener("input", () => {
+    seek(Number(progress.value));
+    if (pending !== null) begin();
   });
-  depthView.addEventListener("keydown", event => {
-    if (event.target !== guide) stopGuide();
+  [start, play, video].forEach(el => el.addEventListener("click", toggleTour));
+  doors.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => enter(Number(button.dataset.room)));
   });
-  reducedMotion.addEventListener("change", () => {
-    stopGuide();
-    renderer?.stop();
+  const step = delta => {
+    if (!doors.hidden && delta < 0) enter(active);
+    else enter((active + delta + rooms.length) % rooms.length);
+  };
+  viewer.querySelectorAll("[data-step]").forEach(button => {
+    button.addEventListener("click", () => step(Number(button.dataset.step)));
   });
-  async function explore(index, automatic = false) {
-    if (!automatic) stopGuide();
-    const id = ++requestId;
-    selectedRoom = index;
-    const photo = chapters[index].querySelector("img");
-    photo.loading = "eager";
-    try {
-      await photo.decode();
-      if (id !== requestId) return;
-      renderer.show(index, photo, !viewer.hidden, automatic ? walk : null);
-      showChapter(index);
-      if (!automatic) guide.textContent = "Démarrer la visite guidée";
-      viewer.hidden = false;
-    } catch {
-      if (id === requestId) fallback();
+  viewer.addEventListener("keydown", event => {
+    if (!event.target.matches("button")) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      step(event.key === "ArrowRight" ? 1 : -1);
     }
-  }
-  tour.querySelectorAll(".depth-step").forEach(button => {
-    button.addEventListener("click", () => {
-      explore((selectedRoom + Number(button.dataset.step) + chapters.length) % chapters.length);
-    });
-  });
-  canvas.addEventListener("webglcontextlost", fallback);
-  // Browsers restrict file:// textures. Keep the photo gallery for offline previews.
-  if (location.protocol !== "file:" && window.createCabinetView &&
-      "IntersectionObserver" in window && "ResizeObserver" in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      try {
-        renderer = window.createCabinetView(canvas);
-        explore(0);
-      } catch {
-        fallback();
-      }
-    }, { rootMargin: "350px" });
-    observer.observe(tour);
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) stopGuide();
-    });
-    visibility.observe(depthView);
-  } else {
-    fallback();
-  }
-  chapters.forEach((button, index) => {
-    button.addEventListener("click", () => {
-      explore(index);
-      if (depthView.getBoundingClientRect().bottom < 160)
-        depthView.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "instant" : "smooth" });
-    });
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopGuide();
+    if (document.hidden) video.pause();
   });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) video.pause();
+    }).observe(video);
+  }
+  syncTour();
+  viewer.hidden = false;
 
   const gallery = [...document.querySelectorAll("[data-gallery]")];
   const dialog = document.querySelector(".lightbox");

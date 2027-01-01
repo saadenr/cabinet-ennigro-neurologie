@@ -302,7 +302,7 @@
               aria-hidden="true"
             >
               <path d="m9 5 11 7-11 7Z" /></svg
-            ><span>Visiter le cabinet<small>Visite immersive en 3D</small></span
+            ><span>Visiter le cabinet<small>Visite vidéo interactive</small></span
             ><svg
               class="icon"
               viewBox="0 0 24 24"
@@ -537,51 +537,51 @@
           <div id="visite">
             <div class="tour-layout cinema-tour" hidden>
               <div class="tour-stage">
-                <div id="depth-view">
-                  <canvas tabindex="0" aria-label="Vue en relief du cabinet. Utilisez les flèches pour naviguer dans la photo." aria-describedby="depth-help"></canvas>
-                  <button type="button" id="guided-tour">Démarrer la visite guidée</button>
-                  <div class="depth-tools">
-                    <button type="button" aria-label="Dézoomer" data-zoom="-1">−</button>
-                    <button type="button" id="depth-reset">Recentrer</button>
-                    <button type="button" aria-label="Zoomer" data-zoom="1">+</button>
-                  </div>
+                <video id="walkthrough" muted playsinline preload="none" poster="assets/images/parcours.jpg"
+                  aria-label="Visite sans son du cabinet" src="assets/video/parcours.mp4"></video>
+                <div class="tour-bar">
+                  <span id="tour-room" aria-live="polite"></span>
+                  <label class="room-picker">Salles ▾
+                    <select aria-label="Aller à une salle"></select>
+                  </label>
                 </div>
-                <div class="tour-caption">
-                  <button type="button" class="depth-step" data-step="-1" aria-label="Salle précédente">←</button>
-                  <span id="tour-room" aria-live="polite"
-                    >01 / Accueil du cabinet</span
-                  >
-                  <button type="button" class="depth-step" data-step="1" aria-label="Salle suivante">→</button>
+                <button type="button" class="tour-start">▶ &nbsp; Commencer la visite</button>
+                <div class="tour-doors" hidden>
+                  <button type="button" data-room="3">↖ EEG</button>
+                  <button type="button" data-room="4">↑ ENMG</button>
+                  <button type="button" data-room="2">Consultation ↗</button>
+                </div>
+                <div class="tour-controls">
+                  <input type="range" min="0" max="39.84" value="0" step="0.1" aria-label="Position dans la visite" />
+                  <button type="button" data-step="-1" aria-label="Salle précédente">←</button>
+                  <button type="button" id="tour-play">Lecture</button>
+                  <button type="button" data-step="1" aria-label="Salle suivante">→</button>
+                  <span class="tour-time">0:00 / 0:40</span>
                 </div>
               </div>
               <div class="tour-intro">
-                <h3>Visite immersive en 3D</h3>
-                <p id="depth-help">Faites glisser la vue pour regarder autour de vous. Les flèches permettent de passer d’une salle à l’autre. Les déplacements sont simulés à partir des photos du cabinet.</p>
+                <h3>Visite immersive</h3>
+                <p>Suivez le parcours ou choisissez une salle dans la vidéo. Dans le couloir, touchez une porte pour entrer.</p>
                 <div class="tour-chapters" role="group" aria-label="Choisir une salle">
-                  <button type="button" aria-current="true">
-                    <img src="assets/images/1.jpg" alt="" loading="lazy" /><span
-                      >Accueil</span
-                    ><span aria-hidden="true">↗</span>
+                  <button type="button" data-start="0">
+                    <img src="assets/images/2.jpg" alt="" loading="lazy" />
+                    <span>Salle d’attente</span><span aria-hidden="true">↗</span>
                   </button>
-                  <button type="button">
-                    <img src="assets/images/2.jpg" alt="" loading="lazy" /><span
-                      >Salle d’attente</span
-                    ><span aria-hidden="true">↗</span>
+                  <button type="button" data-start="8.6">
+                    <img src="assets/images/1.jpg" alt="" loading="lazy" />
+                    <span>Accueil</span><span aria-hidden="true">↗</span>
                   </button>
-                  <button type="button">
-                    <img src="assets/images/3.jpg" alt="" loading="lazy" /><span
-                      >Salle de consultation</span
-                    ><span aria-hidden="true">↗</span>
+                  <button type="button" data-start="24.8">
+                    <img src="assets/images/3.jpg" alt="" loading="lazy" />
+                    <span>Consultation</span><span aria-hidden="true">↗</span>
                   </button>
-                  <button type="button">
-                    <img src="assets/images/4.jpg" alt="" loading="lazy" /><span
-                      >Salle d’EEG</span
-                    ><span aria-hidden="true">↗</span>
+                  <button type="button" data-start="28.6">
+                    <img src="assets/images/4.jpg" alt="" loading="lazy" />
+                    <span>Salle d’EEG</span><span aria-hidden="true">↗</span>
                   </button>
-                  <button type="button">
-                    <img src="assets/images/5.jpg" alt="" loading="lazy" /><span
-                      >Salle d’ENMG</span
-                    ><span aria-hidden="true">↗</span>
+                  <button type="button" data-start="33.8">
+                    <img src="assets/images/5.jpg" alt="" loading="lazy" />
+                    <span>Salle d’ENMG</span><span aria-hidden="true">↗</span>
                   </button>
                 </div>
               </div>
@@ -1408,7 +1408,6 @@
       </div>
       <a href="#legal">En savoir plus</a>
     </section>
-    <script src="tour-3d.js" defer></script>
     <script src="script.js" defer></script>
   </body>
 </html>
