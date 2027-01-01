@@ -97,7 +97,7 @@
     const name = button.querySelector("span").textContent;
     picker.add(new Option(name, index));
     button.addEventListener("click", () => enter(index));
-    return { name, time: Number(button.dataset.start) };
+    return { name, time: Number(button.dataset.start), door: button.dataset.door };
   });
   let active = 0;
   let pending = null;
@@ -129,7 +129,58 @@
     clock.textContent = stamp(time) + " / " + stamp(progress.max);
   }
 
-  function seek(time) {
+  let flight = null;
+  function finishFlight() {
+    if (!flight) return;
+    flight.abort();
+    flight = null;
+  }
+
+  // Hold the outgoing frame over the seek, then move toward the chosen door.
+  function flyThrough(room, returning) {
+    if (!room?.door || reducedMotion.matches || !video.animate || video.readyState < 2) return;
+    const origin = room.door;
+    // The side doors occupy much less of the frame than the one straight ahead.
+    const zoom = room === rooms[4] ? 2.65 : 4.6;
+    const frame = document.createElement("canvas");
+    frame.className = "tour-flight";
+    frame.setAttribute("aria-hidden", "true");
+    frame.width = video.videoWidth;
+    frame.height = video.videoHeight;
+    const context = frame.getContext("2d");
+    if (!context) return;
+    context.drawImage(video, 0, 0);
+    video.after(frame);
+    flight = new AbortController();
+    const { signal } = flight;
+    const timeout = setTimeout(finishFlight, 3500);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timeout);
+      frame.remove();
+    });
+    video.addEventListener("seeked", () => {
+      const timing = { duration: 1050, easing: "cubic-bezier(.42,0,.24,1)" };
+      const corridor = returning ? video : frame;
+      const move = corridor.animate([
+        { transformOrigin: origin, transform: "scale(1)", filter: "blur(0)" },
+        { transformOrigin: origin, transform: `scale(${zoom})`, filter: "blur(2px)" },
+      ], { ...timing, direction: returning ? "reverse" : "normal", fill: "both" });
+      const fade = frame.animate([
+        { opacity: 1, offset: returning ? 0.08 : 0.48 },
+        { opacity: 0, offset: returning ? 0.52 : 0.92 },
+      ], { ...timing, fill: "both" });
+      signal.addEventListener("abort", () => {
+        move.cancel();
+        fade.cancel();
+      });
+      fade.onfinish = () => { if (!signal.aborted) finishFlight(); };
+    }, { once: true, signal });
+  }
+  reducedMotion.addEventListener("change", finishFlight);
+
+  function seek(time, room) {
+    finishFlight();
+    flyThrough(room, time === corridorTime);
     stopAt = stops.find(stop => stop > time) ?? Infinity;
     if (video.readyState >= 1) video.currentTime = time;
     else pending = time;
@@ -139,7 +190,7 @@
   function returnToCorridor() {
     const focusDoor = document.activeElement === back || document.activeElement === play;
     video.pause();
-    seek(corridorTime);
+    seek(corridorTime, video.currentTime >= 21.6 ? rooms[active] : null);
     if (focusDoor) doors.querySelector("button").focus({ preventScroll: true });
   }
   back.addEventListener("click", returnToCorridor);
@@ -158,7 +209,7 @@
   }
 
   function enter(index) {
-    seek(rooms[index].time);
+    seek(rooms[index].time, doors.hidden ? null : rooms[index]);
     begin();
   }
 
@@ -182,6 +233,7 @@
   video.addEventListener("ended", returnToCorridor);
   video.addEventListener("timeupdate", syncTour);
   video.addEventListener("error", () => {
+    finishFlight();
     viewer.hidden = true;
     document.querySelector(".hero-tour small").textContent = "Photos des salles";
   });

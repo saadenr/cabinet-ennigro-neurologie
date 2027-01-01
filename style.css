@@ -1769,6 +1769,18 @@ address {
   object-fit: cover;
   cursor: pointer;
 }
+.tour-flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tour-stage:has(.tour-flight) :is(.tour-doors, .tour-return) {
+  opacity: 0;
+  pointer-events: none;
+}
+.tour-stage:has(.tour-flight) .tour-doors button { pointer-events: none; }
 .tour-stage [hidden] { display: none; }
 .tour-stage button, .room-picker {
   color: white;
