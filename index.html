@@ -302,7 +302,7 @@
               aria-hidden="true"
             >
               <path d="m9 5 11 7-11 7Z" /></svg
-            ><span>Visiter le cabinet<small>Visite interactive et vidéo</small></span
+            ><span>Visiter le cabinet<small>Visite immersive en 3D</small></span
             ><svg
               class="icon"
               viewBox="0 0 24 24"
@@ -534,109 +534,56 @@
               l’accueil aux salles d’exploration.
             </p>
           </div>
-          <div class="tour-layout cinema-tour" id="visite">
-            <div class="tour-stage">
-              <div class="tour-toolbar">
-                <span>Visite du cabinet</span>
-                <div class="tour-modes" hidden>
-                  <button type="button" aria-pressed="true" id="mode-depth">Vue 3D</button>
-                  <button type="button" aria-pressed="false" id="mode-video">Vidéo</button>
+          <div id="visite">
+            <div class="tour-layout cinema-tour" hidden>
+              <div class="tour-stage">
+                <div id="depth-view">
+                  <canvas tabindex="0" aria-label="Vue en relief du cabinet. Utilisez les flèches pour naviguer dans la photo." aria-describedby="depth-help"></canvas>
+                  <button type="button" id="guided-tour">Démarrer la visite guidée</button>
+                  <div class="depth-tools">
+                    <button type="button" aria-label="Dézoomer" data-zoom="-1">−</button>
+                    <button type="button" id="depth-reset">Recentrer</button>
+                    <button type="button" aria-label="Zoomer" data-zoom="1">+</button>
+                  </div>
+                </div>
+                <div class="tour-caption">
+                  <button type="button" class="depth-step" data-step="-1" aria-label="Salle précédente">←</button>
+                  <span id="tour-room" aria-live="polite"
+                    >01 / Accueil du cabinet</span
+                  >
+                  <button type="button" class="depth-step" data-step="1" aria-label="Salle suivante">→</button>
                 </div>
               </div>
-              <div id="depth-view" hidden>
-                <canvas tabindex="0" aria-label="Vue en relief du cabinet. Utilisez les flèches pour naviguer dans la photo." aria-describedby="depth-help"></canvas>
-                <button type="button" id="guided-tour">Démarrer la visite guidée</button>
-                <div class="depth-tools">
-                  <button type="button" aria-label="Dézoomer" data-zoom="-1">−</button>
-                  <button type="button" id="depth-reset">Recentrer</button>
-                  <button type="button" aria-label="Zoomer" data-zoom="1">+</button>
+              <div class="tour-intro">
+                <h3>Visite immersive en 3D</h3>
+                <p id="depth-help">Faites glisser la vue pour regarder autour de vous. Les flèches permettent de passer d’une salle à l’autre. Les déplacements sont simulés à partir des photos du cabinet.</p>
+                <div class="tour-chapters" role="group" aria-label="Choisir une salle">
+                  <button type="button" aria-current="true">
+                    <img src="assets/images/1.jpg" alt="" loading="lazy" /><span
+                      >Accueil</span
+                    ><span aria-hidden="true">↗</span>
+                  </button>
+                  <button type="button">
+                    <img src="assets/images/2.jpg" alt="" loading="lazy" /><span
+                      >Salle d’attente</span
+                    ><span aria-hidden="true">↗</span>
+                  </button>
+                  <button type="button">
+                    <img src="assets/images/3.jpg" alt="" loading="lazy" /><span
+                      >Salle de consultation</span
+                    ><span aria-hidden="true">↗</span>
+                  </button>
+                  <button type="button">
+                    <img src="assets/images/4.jpg" alt="" loading="lazy" /><span
+                      >Salle d’EEG</span
+                    ><span aria-hidden="true">↗</span>
+                  </button>
+                  <button type="button">
+                    <img src="assets/images/5.jpg" alt="" loading="lazy" /><span
+                      >Salle d’ENMG</span
+                    ><span aria-hidden="true">↗</span>
+                  </button>
                 </div>
-              </div>
-              <video
-                id="cabinet-video"
-                loading="lazy"
-                controls
-                controlslist="nofullscreen"
-                playsinline
-                preload="none"
-                poster="assets/images/tour-poster.jpg"
-                aria-label="Visite en images des cinq espaces du cabinet, vidéo sans son"
-              >
-                <source
-                  src="assets/video/visite-cabinet.mp4"
-                  type="video/mp4"
-                />
-                <p>
-                  Votre navigateur ne lit pas cette vidéo. Retrouvez les cinq
-                  espaces dans la galerie ci-dessous.
-                </p>
-              </video>
-              <div class="tour-caption">
-                <button type="button" class="depth-step" data-step="-1" aria-label="Salle précédente">←</button>
-                <span id="tour-room" aria-live="polite"
-                  >01 / Accueil du cabinet</span
-                ><span id="tour-kind">Photos réelles · Montage animé</span>
-                <button type="button" class="depth-step" data-step="1" aria-label="Salle suivante">→</button>
-              </div>
-              <p class="video-error" hidden>
-                La vidéo n’est pas disponible. Découvrez les mêmes espaces dans
-                la galerie ci-dessous.
-              </p>
-            </div>
-            <div class="tour-intro">
-              <h3 id="visit-heading">Visite en vidéo</h3>
-              <p id="depth-help" hidden>Faites glisser la vue pour regarder autour de vous. Les flèches permettent de passer d’une salle à l’autre. Les déplacements sont simulés à partir des photos du cabinet.</p>
-              <div class="video-actions">
-              <p>
-                Choisissez une salle pour la voir dans la vidéo.
-              </p>
-              <button class="btn btn-light" id="play-tour" type="button">
-                <svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m9 5 11 7-11 7Z" />
-                </svg>
-                Lancer la visite <small>25 s</small>
-              </button>
-              <p class="tour-note">Sans son · Lecture à votre rythme</p>
-              </div>
-              <div
-                class="tour-chapters"
-                aria-label="Choisir une salle"
-                hidden
-              >
-                <button type="button" data-tour-time="0" aria-current="true">
-                  <img src="assets/images/1.jpg" alt="" loading="lazy" /><span
-                    ><small>0:00</small>Accueil</span
-                  ><span aria-hidden="true">↗</span>
-                </button>
-                <button type="button" data-tour-time="5">
-                  <img src="assets/images/2.jpg" alt="" loading="lazy" /><span
-                    ><small>0:05</small>Salle d’attente</span
-                  ><span aria-hidden="true">↗</span>
-                </button>
-                <button type="button" data-tour-time="10">
-                  <img src="assets/images/3.jpg" alt="" loading="lazy" /><span
-                    ><small>0:10</small>Salle de consultation</span
-                  ><span aria-hidden="true">↗</span>
-                </button>
-                <button type="button" data-tour-time="15">
-                  <img src="assets/images/4.jpg" alt="" loading="lazy" /><span
-                    ><small>0:15</small>Salle d’EEG</span
-                  ><span aria-hidden="true">↗</span>
-                </button>
-                <button type="button" data-tour-time="20">
-                  <img src="assets/images/5.jpg" alt="" loading="lazy" /><span
-                    ><small>0:20</small>Salle d’ENMG</span
-                  ><span aria-hidden="true">↗</span>
-                </button>
               </div>
             </div>
           </div>

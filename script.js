@@ -81,10 +81,9 @@
       .forEach((el) => sectionObserver.observe(el));
   }
 
-  const video = document.querySelector("#cabinet-video");
-  const play = document.querySelector("#play-tour");
-  const videoError = document.querySelector(".video-error");
-  const chapters = [...document.querySelectorAll("[data-tour-time]")];
+  const tour = document.querySelector("#visite");
+  const viewer = tour.querySelector(".tour-layout");
+  const chapters = [...viewer.querySelectorAll(".tour-chapters button")];
   const chapterNames = [
     "Accueil du cabinet",
     "Salle d’attente",
@@ -93,9 +92,7 @@
     "Salle d’ENMG",
   ];
   const chapterCaption = document.querySelector("#tour-room");
-  let pendingChapter = null;
   let activeChapter = -1;
-  document.querySelector(".tour-chapters").hidden = false;
   const showChapter = (index) => {
     if (index === activeChapter) return;
     activeChapter = index;
@@ -105,11 +102,7 @@
     });
     chapterCaption.textContent = `0${index + 1} / ${chapterNames[index]}`;
   };
-  const tour = document.querySelector("#visite");
-  const modes = tour.querySelector(".tour-modes");
-  const depthView = tour.querySelector("#depth-view");
-  const depthMode = tour.querySelector("#mode-depth");
-  const videoMode = tour.querySelector("#mode-video");
+  const depthView = viewer.querySelector("#depth-view");
   const canvas = depthView.querySelector("canvas");
   const guide = tour.querySelector("#guided-tour");
   let renderer;
@@ -117,33 +110,11 @@
   let requestId = 0;
   let selectedRoom = 0;
 
-  const switchMode = (depth) => {
-    tour.classList.toggle("in-depth", depth);
-    depthView.hidden = !depth;
-    video.hidden = depth;
-    depthMode.setAttribute("aria-pressed", String(depth));
-    videoMode.setAttribute("aria-pressed", String(!depth));
-    tour.querySelector("#depth-help").hidden = !depth;
-    tour.querySelector(".video-actions").hidden = depth;
-    tour.querySelector("#visit-heading").textContent = depth ? "Explorer les salles" : "Visite en vidéo";
-    tour.querySelector("#tour-kind").textContent = depth ? "Relief simulé" : "Montage animé";
-  };
-  function seekRoom(index) {
-    const time = Number(chapters[index].dataset.tourTime);
-    if (video.readyState >= 1) video.currentTime = time;
-    else pendingChapter = time;
-    showChapter(index);
-  }
-  function returnToVideo() {
-    stopGuide();
-    renderer?.stop();
-    requestId++;
-    switchMode(false);
-    seekRoom(Math.max(0, activeChapter));
-  }
   function fallback() {
-    modes.hidden = true;
-    returnToVideo();
+    stopGuide();
+    requestId++;
+    viewer.hidden = true;
+    document.querySelector(".hero-tour small").textContent = "Photos des salles";
   }
   function stopGuide() {
     if (!guiding) return;
@@ -186,17 +157,15 @@
     if (!automatic) stopGuide();
     const id = ++requestId;
     selectedRoom = index;
-    video.pause();
     const photo = chapters[index].querySelector("img");
     photo.loading = "eager";
     try {
       await photo.decode();
       if (id !== requestId) return;
-      renderer.show(index, photo, !depthView.hidden, automatic ? walk : null);
+      renderer.show(index, photo, !viewer.hidden, automatic ? walk : null);
       showChapter(index);
       if (!automatic) guide.textContent = "Démarrer la visite guidée";
-      switchMode(true);
-      modes.hidden = false;
+      viewer.hidden = false;
     } catch {
       if (id === requestId) fallback();
     }
@@ -206,14 +175,8 @@
       explore((selectedRoom + Number(button.dataset.step) + chapters.length) % chapters.length);
     });
   });
-  depthMode.onclick = () => {
-    if (depthView.hidden) explore(Math.max(0, activeChapter));
-  };
-  videoMode.onclick = () => {
-    if (!depthView.hidden) returnToVideo();
-  };
   canvas.addEventListener("webglcontextlost", fallback);
-  // Browsers restrict file:// textures. Keep the native player for offline previews.
+  // Browsers restrict file:// textures. Keep the photo gallery for offline previews.
   if (location.protocol !== "file:" && window.createCabinetView &&
       "IntersectionObserver" in window && "ResizeObserver" in window) {
     const observer = new IntersectionObserver(([entry]) => {
@@ -221,13 +184,9 @@
       observer.disconnect();
       try {
         renderer = window.createCabinetView(canvas);
-        if (video.paused && activeChapter === -1) explore(0);
-        else {
-          switchMode(false);
-          modes.hidden = false;
-        }
+        explore(0);
       } catch {
-        modes.hidden = true;
+        fallback();
       }
     }, { rootMargin: "350px" });
     observer.observe(tour);
@@ -235,68 +194,18 @@
       if (!entry.isIntersecting) stopGuide();
     });
     visibility.observe(depthView);
+  } else {
+    fallback();
   }
-  const updateChapter = () => {
-    if (depthView.hidden && pendingChapter === null)
-      showChapter(Math.min(chapters.length - 1, Math.floor(video.currentTime / 5)));
-  };
-  video.addEventListener("loadedmetadata", () => {
-    if (pendingChapter !== null) {
-      video.currentTime = pendingChapter;
-      pendingChapter = null;
-    }
-  });
-  video.addEventListener("timeupdate", updateChapter);
-  chapters.forEach((button, index) =>
+  chapters.forEach((button, index) => {
     button.addEventListener("click", () => {
-      if (!depthView.hidden) {
-        explore(index);
-        if (depthView.getBoundingClientRect().bottom < 160)
-          depthView.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "instant" : "smooth" });
-        return;
-      }
-      seekRoom(index);
-      videoError.hidden = true;
-      video.play().catch(() => {
-        videoError.hidden = false;
-      });
-    }),
-  );
-  play.addEventListener("click", async () => {
-    if (!video.paused) {
-      video.pause();
-      return;
-    }
-    try {
-      await video.play();
-      video.scrollIntoView({
-        behavior: reducedMotion.matches ? "instant" : "smooth",
-        block: "center",
-      });
-    } catch {
-      videoError.hidden = false;
-    }
-  });
-  video.addEventListener("play", () => { requestId++; });
-  const updateVideoButton = () => {
-    play.innerHTML = video.paused
-      ? '<span aria-hidden="true">▷</span> Lancer la visite <small>25 s</small>'
-      : '<span aria-hidden="true">Ⅱ</span> Mettre en pause';
-  };
-  ["play", "pause", "ended"].forEach((event) =>
-    video.addEventListener(event, updateVideoButton),
-  );
-  video.addEventListener("error", () => {
-    videoError.hidden = false;
-  });
-  video.querySelector("source").addEventListener("error", () => {
-    videoError.hidden = false;
+      explore(index);
+      if (depthView.getBoundingClientRect().bottom < 160)
+        depthView.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "instant" : "smooth" });
+    });
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      stopGuide();
-      video.pause();
-    }
+    if (document.hidden) stopGuide();
   });
 
   const gallery = [...document.querySelectorAll("[data-gallery]")];
