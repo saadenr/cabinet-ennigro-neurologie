@@ -336,15 +336,11 @@ address {
   flex-wrap: wrap;
   gap: 12px;
 }
-.hero-context { margin-bottom: 16px; }
-.hero-context .eyebrow { margin: 0; }
-.hero-context .arabic-link {
-  padding: 6px 16px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  text-decoration: none;
-}
-.hero-context .arabic-link:hover { background: var(--rose); }
+.hero-context { margin-bottom: 32px; }
+.hero-context .arabic-link { padding: 6px; }
+.doctor-name:hover { text-decoration: underline; text-underline-offset: 5px; }
+.hero h1 { color: var(--plum-dark); text-wrap: balance; }
+.section-heading h2, .about-copy h2 { text-wrap: balance; }
 .doctor-avatar {
   width: 56px;
   height: 56px;
@@ -365,7 +361,6 @@ address {
   gap: 16px;
   font: 700 20px/1.4 var(--sans);
   letter-spacing: 0.01em;
-  margin-bottom: 20px;
 }
 .intro {
   font-size: 20px;
@@ -425,7 +420,7 @@ address {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: linear-gradient(115deg, var(--plum-dark), var(--plum));
+  background: var(--plum-dark);
   color: var(--white);
   box-shadow: 0 14px 36px #4832442b;
   padding: 18px 22px;
@@ -523,38 +518,19 @@ address {
 .about-copy h2 {
   margin-bottom: 27px;
 }
-.about-copy > p:not(.eyebrow) {
+.about-copy > p {
   color: var(--muted);
   font-size: 14px;
-}
-.about-copy .lead {
-  font-size: 17px !important;
-  color: var(--ink) !important;
 }
 .credentials {
   margin: 25px 0;
 }
 .credentials > div {
-  display: flex;
-  gap: 18px;
-  border-top: 1px solid var(--line);
   padding: 14px 0;
+  border-top: 1px solid var(--line);
 }
-.credentials > div > span {
-  font-size: 11px;
-  color: var(--plum);
-  padding-top: 2px;
-}
-.credentials p {
-  font-size: 11px;
-  margin: 0;
-  color: var(--muted);
-}
-.credentials strong {
-  display: block;
-  font-size: 12px;
-  color: var(--ink);
-}
+.credentials p { font-size: 14px; margin: 0; color: var(--muted); }
+.credentials strong { display: block; font-size: 15px; color: var(--ink); }
 .care-section {
   background: #f0ebe7;
 }
@@ -571,55 +547,39 @@ address {
   color: var(--muted);
   margin: 0 0 4px;
 }
-.section-heading .eyebrow {
-  margin-bottom: 18px;
-}
 .pathology-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-left: 1px solid var(--line);
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 6vw, 88px);
 }
 .pathology {
-  min-height: 160px;
-  padding: 26px 23px;
-  position: relative;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  transition: background 0.25s;
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
 }
-.pathology:has(a):is(:hover, :focus-within) {
-  background: var(--white);
+.pathology h3 {
+  font: 700 17px/1.45 var(--sans);
+  letter-spacing: normal;
+  text-wrap: pretty;
 }
-.pathology p { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-.guide-link { display: block; margin-top: 18px; color: var(--plum); font-size: 12px; font-weight: 700; }
-.pathology:is(:hover, :focus-within) .guide-link { text-decoration: underline; }
-.pathology h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.pathology h3 a {
+  color: var(--plum);
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.pathology h3 a:hover { color: var(--plum-dark); text-decoration-thickness: 2px; }
+.pathology p { margin: 7px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .guide-alert {
   border-left: 3px solid var(--plum);
   padding: 10px 16px;
   background: var(--rose);
   font-size: 15px;
 }
-.pathology-number {
-  font-size: 10px;
-  color: var(--plum);
-}
-.pathology h3 {
-  font-size: 14px;
-  line-height: 1.6;
-  margin-top: 23px;
-  max-width: 210px;
-}
 .care-next { margin-top: 24px; }
 .care-note { font-size: 13px; color: var(--muted); margin: 0; flex: 1 1 320px; }
-@media (max-width: 520px) {
-  .care-section .pathology-grid { grid-template-columns: 1fr; }
-  .care-section .pathology { min-height: 0; padding: 20px 16px 20px 48px; }
-  .care-section .pathology-number { position: absolute; left: 16px; top: 24px; }
-  .care-section .pathology h3 { margin: 0; max-width: none; font-size: 16px; }
-  .pathology p, .guide-link { margin-top: 6px; }
-}
 .exam-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -663,9 +623,6 @@ address {
 .cabinet-section {
   background: var(--plum-dark);
   color: var(--white);
-}
-.cabinet-section .eyebrow {
-  color: #d5b9c9;
 }
 .cabinet-section em {
   color: #d7bdd0;
@@ -975,16 +932,12 @@ address {
   border-radius: 50%;
   margin-bottom: 28px;
 }
-.booking-card .eyebrow {
-  color: #d7bdd0;
-  font-size: 9px;
-}
 .booking-card h3 {
   font-family: var(--serif);
   font-size: 35px;
   margin-bottom: 20px;
 }
-.booking-card > p:not(.eyebrow) {
+.booking-card > p {
   font-size: 12px;
   color: #d9cdd5;
 }
@@ -1187,15 +1140,6 @@ address {
   margin-top: 12px;
   font-size: 13px;
 }
-.reveal.is-waiting {
-  opacity: 0;
-  transform: translateY(20px);
-}
-.reveal {
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
-}
 .hero-copy {
   animation: enter 0.65s ease both;
 }
@@ -1321,12 +1265,6 @@ address {
   .section-heading > p {
     max-width: 260px;
     font-size: 12px;
-  }
-  .pathology-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .pathology {
-    min-height: 145px;
   }
   .tour-layout {
     grid-template-columns: 1fr;
@@ -1490,14 +1428,14 @@ address {
     margin-bottom: 19px;
   }
   .doctor-name {
-    font-size: 17px;
-    margin-bottom: 20px;
+    font-size: clamp(14px, 4vw, 17px);
+    gap: 10px;
   }
   .intro {
     font-size: 18px;
   }
   .hero-description {
-    font-size: 13px;
+    font-size: 15px;
     max-width: 100%;
   }
   .hero-actions {
@@ -1513,7 +1451,7 @@ address {
   }
   .hero-assurance { padding-top: 6px; font-size: 13px; gap: 0 14px; }
   .doctor-avatar { width: 46px; height: 46px; }
-  .hero-context { margin-bottom: 12px; }
+  .hero-context { margin-bottom: 24px; gap: 6px; }
   .care-next .btn { width: 100%; }
   .hero-visual {
     padding-bottom: 22px;
@@ -1577,9 +1515,6 @@ address {
   .about-copy .lead {
     font-size: 16px !important;
   }
-  .credentials strong {
-    font-size: 12px;
-  }
   .section-heading {
     display: block;
     margin-bottom: 30px;
@@ -1595,15 +1530,9 @@ address {
   .section-heading h2 {
     font-size: 36px;
   }
-  .pathology {
-    padding: 19px 15px;
-    min-height: 153px;
-  }
-  .pathology h3 {
-    font-size: 12px;
-    margin-top: 22px;
-  }
-
+  .pathology-grid { grid-template-columns: 1fr; }
+  .pathology { padding-block: 16px; }
+  html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .exam-grid {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -1814,10 +1743,6 @@ address {
     animation: none !important;
     transition: none !important;
   }
-  .reveal.is-waiting {
-    opacity: 1;
-    transform: none;
-  }
 }
 /* Allow narrow phones and enlarged text to shrink grid children safely. */
 .hero > * {
@@ -1851,10 +1776,6 @@ address {
   .lightbox,
   .review-controls {
     display: none !important;
-  }
-  .reveal.is-waiting {
-    opacity: 1;
-    transform: none;
   }
   .section {
     padding-block: 25px;
@@ -1916,7 +1837,7 @@ address {
   font-size: 11px;
   border-top: 1px solid #ffffff19;
 }
-.tour-caption > span:last-child {
+#tour-kind {
   font-size: 9px;
   color: #c7b5c1;
 }
@@ -1926,11 +1847,6 @@ address {
 .cinema-tour .tour-intro h3 {
   margin: 0 0 18px;
   font-size: 36px;
-}
-.cinema-tour .tour-intro > .eyebrow {
-  margin-bottom: 16px;
-  font-size: 9px;
-  color: #ddc5d5;
 }
 .tour-chapters {
   margin-top: 25px;
@@ -1971,7 +1887,8 @@ address {
 }
 .tour-chapters small {
   display: block;
-  font-size: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.07em;
   color: #d7bace;
 }
@@ -2150,4 +2067,78 @@ address {
 .exam-guide footer { border-top: 1px solid var(--line); padding: 18px 0; }
 @media (max-width: 760px) {
   .exam-guide main { grid-template-columns: minmax(0, 1fr); }
+}
+
+.cinema-tour [hidden], .in-depth .tour-chapters small, .in-depth .video-error {
+  display: none;
+}
+.depth-step { display: none; }
+.in-depth #tour-kind { display: none; }
+.in-depth .tour-caption { padding: 6px 12px; font-size: 13px; }
+.in-depth .depth-step {
+  display: block;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  color: var(--paper);
+  background: transparent;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+}
+.depth-step:hover { background: var(--plum); }
+.tour-modes, .depth-tools {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: #291d28;
+  border-radius: 9px;
+}
+.tour-modes button, .depth-tools button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper);
+  font: 700 13px var(--sans);
+}
+.tour-modes button[aria-pressed="true"], .depth-tools button:enabled:hover {
+  background: var(--paper);
+  color: var(--plum-dark);
+}
+.depth-tools button:disabled { opacity: .45; }
+.depth-tools button[data-zoom] { font-size: 20px; }
+#depth-view { position: relative; }
+#depth-view canvas {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 60vh, 680px);
+  touch-action: pan-y;
+  cursor: grab;
+}
+#depth-view canvas:active { cursor: grabbing; }
+#depth-view canvas:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+.depth-tools {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cinema-tour button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.cinema-tour .tour-toolbar { flex-wrap: wrap; padding: 10px 16px; }
+.cinema-tour .tour-toolbar > span { font-size: 14px; letter-spacing: normal; }
+.cinema-tour .tour-intro p, .tour-chapters button > span:nth-child(2) {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.tour-chapters button[aria-current] { box-shadow: inset 3px 0 var(--rose); }
+@media (max-width: 900px) {
+  #depth-view canvas { height: min(105vw, 58svh); }
+  .tour-chapters button > span:nth-child(2) { font-size: 12px; }
+}
+@media (max-width: 520px) {
+  .in-depth .tour-toolbar > span, .cinema-tour:has(.tour-modes:not([hidden])) .tour-toolbar > span { display: none; }
+  .tour-modes, .tour-modes button { flex: 1; }
+  .tour-chapters button > span:nth-child(2) { overflow-wrap: anywhere; }
 }
