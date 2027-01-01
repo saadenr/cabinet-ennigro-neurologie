@@ -111,7 +111,9 @@
   const depthMode = tour.querySelector("#mode-depth");
   const videoMode = tour.querySelector("#mode-video");
   const canvas = depthView.querySelector("canvas");
-  let renderRoom;
+  const guide = tour.querySelector("#guided-tour");
+  let renderer;
+  let guiding = false;
   let requestId = 0;
   let selectedRoom = 0;
 
@@ -133,6 +135,8 @@
     showChapter(index);
   }
   function returnToVideo() {
+    stopGuide();
+    renderer?.stop();
     requestId++;
     switchMode(false);
     seekRoom(Math.max(0, activeChapter));
@@ -141,7 +145,45 @@
     modes.hidden = true;
     returnToVideo();
   }
-  async function explore(index) {
+  function stopGuide() {
+    if (!guiding) return;
+    guiding = false;
+    requestId++;
+    selectedRoom = activeChapter;
+    renderer.stop();
+    guide.textContent = "Reprendre la visite";
+  }
+  function walk() {
+    if (!guiding) return;
+    renderer.walk(() => {
+      if (activeChapter < chapters.length - 1) {
+        explore(activeChapter + 1, true);
+      } else {
+        stopGuide();
+        guide.textContent = "Revoir la visite";
+      }
+    });
+  }
+  guide.addEventListener("click", () => {
+    if (guiding) return stopGuide();
+    if (reducedMotion.matches) return;
+    guiding = true;
+    guide.textContent = "Arrêter la visite";
+    if (activeChapter === chapters.length - 1) explore(0, true);
+    else walk();
+  });
+  depthView.addEventListener("pointerdown", event => {
+    if (!guide.contains(event.target)) stopGuide();
+  });
+  depthView.addEventListener("keydown", event => {
+    if (event.target !== guide) stopGuide();
+  });
+  reducedMotion.addEventListener("change", () => {
+    stopGuide();
+    renderer?.stop();
+  });
+  async function explore(index, automatic = false) {
+    if (!automatic) stopGuide();
     const id = ++requestId;
     selectedRoom = index;
     video.pause();
@@ -150,8 +192,9 @@
     try {
       await photo.decode();
       if (id !== requestId) return;
-      renderRoom(index, photo);
+      renderer.show(index, photo, !depthView.hidden, automatic ? walk : null);
       showChapter(index);
+      if (!automatic) guide.textContent = "Démarrer la visite guidée";
       switchMode(true);
       modes.hidden = false;
     } catch {
@@ -177,7 +220,7 @@
       if (!entry.isIntersecting) return;
       observer.disconnect();
       try {
-        renderRoom = window.createCabinetView(canvas);
+        renderer = window.createCabinetView(canvas);
         if (video.paused && activeChapter === -1) explore(0);
         else {
           switchMode(false);
@@ -188,6 +231,10 @@
       }
     }, { rootMargin: "350px" });
     observer.observe(tour);
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stopGuide();
+    });
+    visibility.observe(depthView);
   }
   const updateChapter = () => {
     if (depthView.hidden && pendingChapter === null)
@@ -246,7 +293,10 @@
     videoError.hidden = false;
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) video.pause();
+    if (document.hidden) {
+      stopGuide();
+      video.pause();
+    }
   });
 
   const gallery = [...document.querySelectorAll("[data-gallery]")];

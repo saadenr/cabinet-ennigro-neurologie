@@ -2110,6 +2110,22 @@ address {
 .depth-tools button:disabled { opacity: .45; }
 .depth-tools button[data-zoom] { font-size: 20px; }
 #depth-view { position: relative; }
+#guided-tour {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: var(--plum-dark);
+  color: var(--white);
+  border: 1px solid #ffffff50;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font: 700 13px var(--sans);
+}
+#guided-tour:hover { background: var(--plum); }
+@media (prefers-reduced-motion: reduce) {
+  #guided-tour { display: none; }
+}
 #depth-view canvas {
   display: block;
   width: 100%;

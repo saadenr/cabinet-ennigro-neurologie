@@ -23,6 +23,7 @@ window.createCabinetView = (canvas) => {
   shader(gl.VERTEX_SHADER, `
     attribute vec3 point;
     uniform vec2 camera;
+    uniform float advance;
     uniform vec2 framing;
     varying vec2 uv;
     void main() {
@@ -30,14 +31,15 @@ window.createCabinetView = (canvas) => {
       vec2 xy = (uv - 0.5) * vec2(2., -2.);
       // Back-project the original photo before translating the camera.
       float z = 1. / (1. + point.z * 0.45);
-      gl_Position = vec4((xy * z + camera) * framing, 0., z);
+      gl_Position = vec4((xy * z + camera) * framing, 0., z - advance);
     }
   `);
   shader(gl.FRAGMENT_SHADER, `
     precision mediump float;
     uniform sampler2D photo;
+    uniform float opacity;
     varying vec2 uv;
-    void main() { gl_FragColor = texture2D(photo, uv); }
+    void main() { gl_FragColor = vec4(texture2D(photo, uv).rgb, opacity); }
   `);
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
@@ -46,9 +48,10 @@ window.createCabinetView = (canvas) => {
   const camera = gl.getUniformLocation(program, "camera");
   const framing = gl.getUniformLocation(program, "framing");
   const point = gl.getAttribLocation(program, "point");
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const advance = gl.getUniformLocation(program, "advance");
+  const opacity = gl.getUniformLocation(program, "opacity");
   gl.enableVertexAttribArray(point);
-  gl.vertexAttribPointer(point, 3, gl.FLOAT, false, 0, 0);
+
   const indices = [];
   for (let y = 0; y < 30; y++) {
     for (let x = 0; x < 24; x++) {
@@ -58,18 +61,46 @@ window.createCabinetView = (canvas) => {
   }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  // Higgsfield depth-grid analysis: forward distance, lateral shift and lift.
+  const paths = [
+    [0.136, -0.079, 0.020],
+    [0.142, 0, -0.001],
+    [0.144, -0.084, 0.012],
+    [0.151, -0.013, 0.017],
+    [0.150, -0.013, 0.009],
+  ];
+  // Reuse two GPU slots so a change of room never needs a full-screen snapshot.
+  const slots = [0, 1].map(() => ({
+    buffer: gl.createBuffer(), texture: gl.createTexture(),
+  }));
+  function upload(slot, room, photo) {
+    if (slot.room === room) return;
+    const depths = atob(grids[room]);
+    const vertices = new Float32Array(depths.length * 3);
+    for (let i = 0; i < depths.length; i++) {
+      vertices.set([(i % 25) / 24, Math.floor(i / 25) / 30, depths.charCodeAt(i) / 255], i * 3);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, slot.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D, slot.texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
+    slot.room = room;
+  }
 
-  let x = 0, y = 0, zoom = 1.1, drag, frame, ready = false;
+  let x = 0, y = 0, zoom = 1.1, drag, frame, current, previous;
+  let motion, distance = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const ease = t => t * t * (3 - 2 * t);
   const panel = canvas.parentElement;
   const buttons = panel.querySelectorAll("[data-zoom]");
   const clamp = (v, max) => Math.min(max, Math.max(-max, v));
-  function draw() {
+  function draw(now) {
     frame = null;
-    if (!ready || !canvas.clientWidth) return;
+    if (!current || !canvas.clientWidth) return;
     const density = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round(canvas.clientWidth * density);
     const h = Math.round(canvas.clientHeight * density);
@@ -78,21 +109,67 @@ window.createCabinetView = (canvas) => {
       canvas.height = h;
     }
     const ratio = w / h / 0.8;
-    const sx = zoom * Math.max(1, 1 / ratio);
-    const sy = zoom * Math.max(1, ratio);
-    x = clamp(x, (1 - 1 / sx) / 1.45);
-    y = clamp(y, (1 - 1 / sy) / 1.45);
+    x = clamp(x, (1 - 1 / (zoom * Math.max(1, 1 / ratio))) / 1.45);
+    y = clamp(y, (1 - 1 / (zoom * Math.max(1, ratio))) / 1.45);
     gl.viewport(0, 0, w, h);
-    gl.uniform2f(camera, x, y);
-    gl.uniform2f(framing, sx, sy);
-    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    function paint(slot, travel, panX, panY, scale, alpha) {
+      const [stride, shift, rise] = paths[slot.room];
+      const sx = scale * Math.max(1, 1 / ratio);
+      const sy = scale * Math.max(1, ratio);
+      const z = stride * travel;
+      // Keep the entire viewport inside the photo, even at the widest zoom.
+      const limit = size => (1 - 1 / size) / 1.45 + z / size;
+      gl.bindTexture(gl.TEXTURE_2D, slot.texture);
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot.buffer);
+      gl.vertexAttribPointer(point, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(camera, clamp(panX + shift * travel, limit(sx)),
+        clamp(panY + rise * travel, limit(sy)));
+      gl.uniform1f(advance, z);
+      gl.uniform1f(opacity, alpha);
+      gl.uniform2f(framing, sx, sy);
+      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    }
+    let alpha = 1;
+    if (motion) {
+      const t = Math.min(1, Math.max(0, (now - motion.start) / motion.duration));
+      if (previous) {
+        const progress = ease(t);
+        alpha = ease(Math.min(1, Math.max(0, (t - 0.32) / 0.36)));
+        if (alpha < 1) {
+          const step = previous.distance + (1 - previous.distance) * progress;
+          paint(previous.slot, step, previous.x, previous.y, previous.zoom, 1);
+        }
+        // Enter the next room wide, continuing the same forward movement.
+        zoom = 1 + 0.1 * progress;
+        distance = 0.22 * progress;
+      } else {
+        distance = motion.from + (0.62 - motion.from) * ease(t);
+      }
+      if (t < 1) queue();
+      else {
+        const done = motion.done;
+        previous = motion = null;
+        done?.();
+      }
+    }
+    if (alpha > 0) {
+      if (alpha < 1) gl.enable(gl.BLEND);
+      paint(current, distance, x, y, zoom, alpha);
+      gl.disable(gl.BLEND);
+    }
     buttons[0].disabled = zoom <= 1;
     buttons[1].disabled = zoom >= 1.8;
   }
   function queue() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
+  function stop() {
+    previous = motion = null;
+    queue();
+  }
   function reset() {
+    stop();
+    distance = 0;
     x = y = 0;
     zoom = 1.1;
     queue();
@@ -101,11 +178,13 @@ window.createCabinetView = (canvas) => {
   resize.observe(canvas);
   panel.querySelector("#depth-reset").onclick = reset;
   buttons.forEach(button => button.onclick = () => {
+    stop();
     zoom = Math.min(1.8, Math.max(1, zoom + Number(button.dataset.zoom) * 0.2));
     queue();
   });
   canvas.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0) return;
+    stop();
     canvas.setPointerCapture(event.pointerId);
     drag = { startX: event.clientX, startY: event.clientY, x, y };
   };
@@ -119,6 +198,7 @@ window.createCabinetView = (canvas) => {
   canvas.onkeydown = event => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(event.key)) return;
     event.preventDefault();
+    stop();
     if (event.key === "Home") return reset();
     if (event.key === "ArrowLeft") x += 0.04;
     if (event.key === "ArrowRight") x -= 0.04;
@@ -126,15 +206,25 @@ window.createCabinetView = (canvas) => {
     if (event.key === "ArrowDown") y += 0.04;
     queue();
   };
-  return (room, photo) => {
-    const depths = atob(grids[room]);
-    const vertices = new Float32Array(depths.length * 3);
-    for (let i = 0; i < depths.length; i++) {
-      vertices.set([(i % 25) / 24, Math.floor(i / 25) / 30, depths.charCodeAt(i) / 255], i * 3);
-    }
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
-    ready = true;
-    reset();
+  return {
+    stop,
+    show(room, photo, animate, done) {
+      const next = slots.find(slot => slot !== current);
+      upload(next, room, photo);
+      const transition = animate && current && current.room !== room && !reduce.matches;
+      const origin = { slot: current, distance, x, y, zoom };
+      reset();
+      current = next;
+      if (transition) {
+        previous = origin;
+        motion = { start: performance.now(), duration: 1550, done };
+      } else done?.();
+    },
+    walk(done) {
+      if (reduce.matches) return;
+      previous = null;
+      motion = { start: performance.now(), duration: 3600, from: distance, done };
+      queue();
+    },
   };
 };
