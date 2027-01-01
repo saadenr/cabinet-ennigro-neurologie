@@ -168,6 +168,7 @@
       const fade = frame.animate([
         { opacity: 1, offset: returning ? 0.08 : 0.48 },
         { opacity: 0, offset: returning ? 0.52 : 0.92 },
+        { opacity: 0, offset: 1 },
       ], { ...timing, fill: "both" });
       signal.addEventListener("abort", () => {
         move.cancel();
